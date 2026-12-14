@@ -7,14 +7,29 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
-  // 2. Header Scroll State
+  // 2. Header Scroll State, Scroll Progress & Back-to-Top
   const header = document.getElementById("header");
-  const updateHeader = () => {
-    if (!header) return;
-    header.classList.toggle("scrolled", window.scrollY > 20);
+  const scrollProgress = document.getElementById("scroll-progress");
+  const backToTop = document.getElementById("back-to-top");
+
+  const updateScrollUI = () => {
+    const scrollY = window.scrollY;
+    header?.classList.toggle("scrolled", scrollY > 20);
+    backToTop?.classList.toggle("visible", scrollY > 420);
+
+    if (scrollProgress) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+      scrollProgress.style.width = `${pct}%`;
+    }
   };
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
+
+  updateScrollUI();
+  window.addEventListener("scroll", updateScrollUI, { passive: true });
+
+  backToTop?.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   // 3. Mobile Navigation Drawer
   const menuToggle = document.getElementById("menu-icon");
@@ -88,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 6. Lightweight Scroll Reveal
+  // 6. Lightweight Scroll Reveal & Scroll Focus
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && revealEls.length > 0) {
     const revealObserver = new IntersectionObserver(
@@ -106,6 +121,48 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => revealObserver.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("visible"));
+  }
+
+  // Highlight card centered in viewport while scrolling
+  const focusCards = document.querySelectorAll(".project-card, .exp-card");
+  if ("IntersectionObserver" in window && focusCards.length > 0) {
+    const cardFocusObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("card-in-focus", entry.isIntersecting);
+        });
+      },
+      { rootMargin: "-28% 0px -28% 0px", threshold: 0.15 }
+    );
+
+    focusCards.forEach((card) => cardFocusObserver.observe(card));
+  }
+
+  // Subtle cursor spotlight on interactive cards
+  document.querySelectorAll(".project-card, .info-card, .exp-card, .cert-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // Quick copy email button
+  const copyEmailBtn = document.getElementById("copy-email-btn");
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("vp755523900@gmail.com");
+        copyEmailBtn.classList.add("copied");
+        copyEmailBtn.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i><span>Copied</span>`;
+        setTimeout(() => {
+          copyEmailBtn.classList.remove("copied");
+          copyEmailBtn.innerHTML = `<i class="fa-regular fa-copy" aria-hidden="true"></i><span>Copy</span>`;
+        }, 2200);
+      } catch {
+        window.location.href = "mailto:vp755523900@gmail.com";
+      }
+    });
   }
 
   // 7. Resume Preview Modal & Graceful Missing-File Handling
