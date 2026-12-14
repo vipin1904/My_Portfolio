@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const RESUME_PATH = "public/assets/Vipin_Singh_Panwar_Resume.pdf";
+  const RESUME_PATH = "public/assets/Vipin_Singh_Panwar_AI_Software_Engineer_Intern.pdf";
 
   // 1. Dynamic Footer Year
   const yearEl = document.getElementById("current-year");
